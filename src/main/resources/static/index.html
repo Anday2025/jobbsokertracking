@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no">
+<html lang="no" data-theme="dark">
 <!--
 =========================================
 Jobbsøkertracking - Frontend UI
@@ -12,7 +12,7 @@ Funksjonalitet:
 - Registrering og innlogging
 - Oppretting og administrasjon av søknader
 - Filtrering på status
-- Progressbar og statistikk
+- Sendte søknader og statistikk
 - Språkvalg (NO/EN)
 
 Teknologi:
@@ -29,16 +29,11 @@ Teknologi:
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>jobbsokertracking</title>
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-
-<!-- =========================================
-     DECORATIVE BACKGROUND GLOW
-     Ekstra visuelt lag styrt av CSS
-========================================= -->
-<div class="bgGlow"></div>
 
 <!-- =========================================
      HEADER / TOP BAR
@@ -59,6 +54,14 @@ Teknologi:
         <button id="logoutBtn" class="btn ghost hidden" type="button">Logg ut</button>
 
         <button id="langBtn" class="btn ghost" type="button">NO/EN</button>
+        <button id="themeBtn" class="btn ghost themeToggle" type="button" aria-label="Bytt til lys modus" title="Bytt til lys modus">
+            <svg class="sunIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </svg>
+            <svg class="moonIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+            </svg>
+        </button>
     </div>
 </header>
 
@@ -134,13 +137,13 @@ Teknologi:
              FILTER BUTTONS
         ========================================= -->
         <div class="filters">
-            <button class="filter active" data-filter="ALL" id="t_f_all">Alle</button>
-            <button class="filter" data-filter="PLANLAGT" id="t_f_planned">Planlagt</button>
-            <button class="filter" data-filter="SOKT" id="t_f_applied">Søkt</button>
-            <button class="filter" data-filter="INTERVJU" id="t_f_interview">Intervju</button>
-            <button class="filter" data-filter="INTERVJU_AVSLATT" id="t_f_rejectedAfterInterview">Intervju-Avslått</button>
-            <button class="filter" data-filter="AVSLATT" id="t_f_rejected">Avslått</button>
-            <button class="filter" data-filter="TILBUD" id="t_f_offer">Tilbud</button>
+            <button aria-pressed="true" class="filter active" data-filter="ALL" id="t_f_all">Alle</button>
+            <button aria-pressed="false" class="filter" data-filter="PLANLAGT" id="t_f_planned">Planlagt</button>
+            <button aria-pressed="false" class="filter" data-filter="SOKT" id="t_f_applied">Søkt</button>
+            <button aria-pressed="false" class="filter" data-filter="INTERVJU" id="t_f_interview">Intervju</button>
+            <button aria-pressed="false" class="filter" data-filter="INTERVJU_AVSLATT" id="t_f_rejectedAfterInterview">Intervju-Avslått</button>
+            <button aria-pressed="false" class="filter" data-filter="AVSLATT" id="t_f_rejected">Avslått</button>
+            <button aria-pressed="false" class="filter" data-filter="TILBUD" id="t_f_offer">Tilbud</button>
         </div>
 
         <!-- =========================================
@@ -158,7 +161,7 @@ Teknologi:
 ========================================= -->
 <footer class="container muted small" id="t_footer">
     <p id="t_footerDescription">Jobbsøkertracking er en moderne webapplikasjon under kontinuerlig utvikling, med fokus på funksjonalitet, brukervennlighet, sikkerhet og ytelse.</p>
-    <p id="t_footerCredit">Utviklet av Anday.</p>
+    <p id="t_footerCredit" class="copyright">© <span id="copyrightYear">2026</span> Anday S. Berhe</p>
 </footer>
 
 <!-- =========================================

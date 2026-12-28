@@ -36,11 +36,16 @@ const API = {
 
 const STORAGE_LANG = "lang";
 
+function storedLanguage() {
+  try { return localStorage.getItem(STORAGE_LANG) === "en" ? "en" : "no"; }
+  catch { return "no"; }
+}
+
 const state = {
   me: null,
   apps: [],
   filter: "ALL",
-  lang: localStorage.getItem(STORAGE_LANG) || "no",
+  lang: storedLanguage(),
 
   authView: "login",
   resetToken: null,
@@ -100,7 +105,9 @@ const T = {
     rolePlaceholder: "F.eks. Junior utvikler",
     applicationsSent: "søknader sendt",
     footerDescription: "Jobbsøkertracking er en moderne webapplikasjon under kontinuerlig utvikling, med fokus på funksjonalitet, brukervennlighet, sikkerhet og ytelse.",
-    footerCredit: "Utviklet av Anday.",
+    switchToLight: "Bytt til lys modus",
+    switchToDark: "Bytt til mørk modus",
+    closeDialog: "Lukk dialog",
 
     verifySuccess: "Kontoen din er aktivert. Du kan logge inn nå.",
     verifyUsed: "Denne bekreftelseslenken er allerede brukt.",
@@ -160,8 +167,10 @@ const T = {
     companyPlaceholder: "e.g. DNB / Telenor",
     rolePlaceholder: "e.g. Junior developer",
     applicationsSent: "applications sent",
-    footerDescription: "Jobbsøkertracking is a modern web application under continuous development, with a focus on functionality, usability, security, and performance.",
-    footerCredit: "Developed by Anday.",
+    footerDescription: "Jobbsøkertracking is a modern web application under continuous development, with a focus on functionality, usability, security and performance.",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
+    closeDialog: "Close dialog",
 
     verifySuccess: "Your account has been activated. You can sign in now.",
     verifyUsed: "This verification link has already been used.",
@@ -181,6 +190,21 @@ const loginBtn = $("#loginBtn");
 const logoutBtn = $("#logoutBtn");
 const whoami = $("#whoami");
 const langBtn = $("#langBtn");
+const themeBtn = $("#themeBtn");
+
+function updateThemeButton() {
+  if (!themeBtn) return;
+  const label = t(document.documentElement.dataset.theme === "light" ? "switchToDark" : "switchToLight");
+  themeBtn.setAttribute("aria-label", label);
+  themeBtn.title = label;
+}
+
+themeBtn?.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("theme", theme); } catch { /* Keep in-memory selection. */ }
+  updateThemeButton();
+});
 
 const authModal = $("#authModal");
 const closeAuth = $("#closeAuth");
@@ -209,8 +233,11 @@ function hide(el) {
   el?.classList.add("hidden");
 }
 
+let modalReturnFocus = null;
+
 function openModal() {
   if (!authModal) return;
+  modalReturnFocus = document.activeElement;
   authModal.classList.remove("hidden");
   setTimeout(() => authForm?.querySelector("input")?.focus(), 40);
 }
@@ -218,6 +245,7 @@ function openModal() {
 function closeModal() {
   if (!authModal) return;
   authModal.classList.add("hidden");
+  if (modalReturnFocus?.isConnected && !modalReturnFocus.closest(".hidden")) modalReturnFocus.focus();
 }
 
 function fmtDate(iso) {
@@ -328,8 +356,8 @@ function renderAuthView(message = "", ok = false) {
 
   if (state.authView === "login" || state.authView === "register") {
     authForm.innerHTML = `
-      <input id="authEmail" type="email" autocomplete="email" placeholder="${t("email")}" required />
-      <input id="authPassword" type="password" autocomplete="${state.authView === "login" ? "current-password" : "new-password"}" placeholder="${t("password")}" required />
+      <input id="authEmail" type="email" autocomplete="email" aria-label="${t("email")}" placeholder="${t("email")}" required />
+      <input id="authPassword" type="password" autocomplete="${state.authView === "login" ? "current-password" : "new-password"}" aria-label="${t("password")}" placeholder="${t("password")}" required />
       <div class="modalActions">
         <button class="btn primary" type="submit">
           ${state.authView === "login" ? t("login") : t("register")}
@@ -345,7 +373,7 @@ function renderAuthView(message = "", ok = false) {
 
   if (state.authView === "forgot") {
     authForm.innerHTML = `
-      <input id="fpEmail" type="email" autocomplete="email" placeholder="${t("email")}" required />
+      <input id="fpEmail" type="email" autocomplete="email" aria-label="${t("email")}" placeholder="${t("email")}" required />
       <div class="modalActions">
         <button class="btn primary" type="submit">${t("send")}</button>
         <button class="btn ghost" type="button" data-action="back">${t("back")}</button>
@@ -356,7 +384,7 @@ function renderAuthView(message = "", ok = false) {
 
   if (state.authView === "resend") {
     authForm.innerHTML = `
-      <input id="rvEmail" type="email" autocomplete="email" placeholder="${t("email")}" required />
+      <input id="rvEmail" type="email" autocomplete="email" aria-label="${t("email")}" placeholder="${t("email")}" required />
       <div class="modalActions">
         <button class="btn primary" type="submit">${t("send")}</button>
         <button class="btn ghost" type="button" data-action="back">${t("back")}</button>
@@ -367,8 +395,8 @@ function renderAuthView(message = "", ok = false) {
 
   if (state.authView === "reset") {
     authForm.innerHTML = `
-      <input id="rpNew" type="password" autocomplete="new-password" placeholder="${t("password")}" required />
-      <input id="rpConfirm" type="password" autocomplete="new-password" placeholder="${t("confirmPassword")}" required />
+      <input id="rpNew" type="password" autocomplete="new-password" aria-label="${t("password")}" placeholder="${t("password")}" required />
+      <input id="rpConfirm" type="password" autocomplete="new-password" aria-label="${t("confirmPassword")}" placeholder="${t("confirmPassword")}" required />
       <div class="modalActions">
         <button class="btn primary" type="submit">${t("resetBtn")}</button>
         <button class="btn ghost" type="button" data-action="back">${t("back")}</button>
@@ -386,7 +414,10 @@ function setAuthView(view, message = "", ok = false) {
 
 function applyI18n() {
   $("#t_footerDescription") && ($("#t_footerDescription").textContent = t("footerDescription"));
-  $("#t_footerCredit") && ($("#t_footerCredit").textContent = t("footerCredit"));
+  document.documentElement.lang = state.lang === "no" ? "nb" : "en";
+  $("#copyrightYear") && ($("#copyrightYear").textContent = String(new Date().getFullYear()));
+  if (closeAuth) closeAuth.setAttribute("aria-label", t("closeDialog"));
+  updateThemeButton();
 
   const subEl = $("#t_subtitle");
   if (subEl) subEl.textContent = t("subtitle");
@@ -537,6 +568,7 @@ function renderList() {
     actions.className = "actions";
 
     const select = document.createElement("select");
+    select.setAttribute("aria-label", `${t("status")}: ${a.company} — ${a.role}`);
     ["PLANLAGT", "SOKT", "INTERVJU", "INTERVJU_AVSLATT", "AVSLATT", "TILBUD"].forEach(st => {
       const opt = document.createElement("option");
       opt.value = st;
@@ -701,6 +733,16 @@ closeAuth?.addEventListener("click", (e) => {
   closeModal();
 });
 
+authModal?.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+  if (e.key !== "Tab") return;
+  const controls = Array.from(authModal.querySelectorAll("button, input, select, a[href], [tabindex='0']"))
+    .filter(el => !el.disabled && el.getClientRects().length);
+  const first = controls[0], last = controls[controls.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+});
+
 authModal?.addEventListener("click", (e) => {
   if (e.target === authModal) closeModal();
 });
@@ -819,8 +861,12 @@ createForm?.addEventListener("submit", async (e) => {
 
 filterBtns.forEach(btn => {
   btn.addEventListener("click", () => {
-    filterBtns.forEach(b => b.classList.remove("active"));
+    filterBtns.forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-pressed", "false");
+    });
     btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
     state.filter = btn.dataset.filter || "ALL";
     renderList();
   });
@@ -828,7 +874,7 @@ filterBtns.forEach(btn => {
 
 langBtn?.addEventListener("click", () => {
   state.lang = state.lang === "no" ? "en" : "no";
-  localStorage.setItem(STORAGE_LANG, state.lang);
+  try { localStorage.setItem(STORAGE_LANG, state.lang); } catch { /* Keep current language. */ }
   applyI18n();
   renderList();
   if (authModal && !authModal.classList.contains("hidden")) renderAuthView();
