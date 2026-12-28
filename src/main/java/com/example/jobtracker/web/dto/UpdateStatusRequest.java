@@ -10,7 +10,8 @@ public class UpdateStatusRequest {
      * Ny status som tekst, for eksempel {@code SOKT} eller {@code INTERVJU}.
      */
 
-    @Schema(description = "New status", example = "SOKT")
+    @Schema(description = "New status", example = "INTERVJU_AVSLATT",
+            allowableValues = {"PLANLAGT", "SOKT", "INTERVJU", "INTERVJU_AVSLATT", "AVSLATT", "TILBUD"})
     private String status;
 
     /**

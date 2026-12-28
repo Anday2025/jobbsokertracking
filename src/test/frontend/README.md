@@ -1,0 +1,32 @@
+Frontend regression tests use Playwright and mocked API responses; no running backend or production connection is needed.
+
+Install Playwright in a temporary directory, then run using locally installed Chrome:
+
+```sh
+npm install --prefix /tmp/jobtracker-ui playwright
+NODE_PATH=/tmp/jobtracker-ui/node_modules \
+CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+node --test src/test/frontend/status.test.cjs
+```
+
+Alternatively, install Playwright Chromium and omit `CHROME_PATH`. The tests cover filter and dropdown order, separate counts, status changes, persistence after reload, both languages, closed-application deadline styling and viewport overflow at 375, 768 and 1440 pixels. Set `SCREENSHOT_DIR` to an existing directory to save screenshots.
+
+Backend tests use an isolated H2 database by default:
+
+```sh
+JWT_SECRET=local-test-secret-at-least-32-characters ./mvnw test
+```
+
+To verify PostgreSQL persistence and the existing Flyway schema, explicitly override the test datasource with a disposable local PostgreSQL database. Never use a production connection:
+
+```sh
+JWT_SECRET=local-test-secret-at-least-32-characters ./mvnw test \
+  -Dspring.datasource.url=jdbc:postgresql://localhost:55439/postgres \
+  -Dspring.datasource.username=andayberhe \
+  -Dspring.datasource.password= \
+  -Dspring.datasource.driver-class-name=org.postgresql.Driver \
+  -Dspring.flyway.enabled=true \
+  -Dspring.jpa.hibernate.ddl-auto=validate
+```
+
+No migration is needed: `job_application.status` is `VARCHAR(50)` and JPA stores enum names. Existing status values are unchanged. Once `INTERVJU_AVSLATT` has been saved, rolling back to a backend without that enum value would require handling those rows first.

@@ -72,6 +72,7 @@ const T = {
     planned: "Planlagt",
     applied: "Søkt",
     interview: "Intervju",
+    rejectedAfterInterview: "Intervju-Avslått",
     rejected: "Avslått",
     offer: "Tilbud",
     all: "Alle",
@@ -130,6 +131,7 @@ const T = {
     planned: "Planned",
     applied: "Applied",
     interview: "Interview",
+    rejectedAfterInterview: "Rejected after interview",
     rejected: "Rejected",
     offer: "Offer",
     all: "All",
@@ -230,6 +232,7 @@ function statusLabel(s) {
     case "PLANLAGT": return t("planned");
     case "SOKT": return t("applied");
     case "INTERVJU": return t("interview");
+    case "INTERVJU_AVSLATT": return t("rejectedAfterInterview");
     case "AVSLATT": return t("rejected");
     case "TILBUD": return t("offer");
     default: return s;
@@ -241,6 +244,7 @@ function statusClass(status) {
     case "PLANLAGT": return "status-planlagt";
     case "SOKT": return "status-sokt";
     case "INTERVJU": return "status-intervju";
+    case "INTERVJU_AVSLATT": return "status-intervju-avslatt";
     case "TILBUD": return "status-tilbud";
     case "AVSLATT": return "status-avslatt";
     default: return "";
@@ -394,6 +398,7 @@ function applyI18n() {
   $("#t_f_planned") && ($("#t_f_planned").textContent = t("planned"));
   $("#t_f_applied") && ($("#t_f_applied").textContent = t("applied"));
   $("#t_f_interview") && ($("#t_f_interview").textContent = t("interview"));
+  $("#t_f_rejectedAfterInterview") && ($("#t_f_rejectedAfterInterview").textContent = t("rejectedAfterInterview"));
   $("#t_f_rejected") && ($("#t_f_rejected").textContent = t("rejected"));
   $("#t_f_offer") && ($("#t_f_offer").textContent = t("offer"));
 
@@ -435,7 +440,7 @@ function filteredApps() {
 function renderStats() {
   if (!stats) return;
 
-  const counts = { PLANLAGT: 0, SOKT: 0, INTERVJU: 0, TILBUD: 0, AVSLATT: 0 };
+  const counts = { PLANLAGT: 0, SOKT: 0, INTERVJU: 0, INTERVJU_AVSLATT: 0, AVSLATT: 0, TILBUD: 0 };
   for (const a of state.apps) {
     if (counts[a.status] !== undefined) counts[a.status]++;
   }
@@ -446,8 +451,9 @@ function renderStats() {
       `${t("planned")}: ${counts.PLANLAGT} • ` +
       `${t("applied")}: ${counts.SOKT} • ` +
       `${t("interview")}: ${counts.INTERVJU} • ` +
-      `${t("offer")}: ${counts.TILBUD} • ` +
+      `${t("rejectedAfterInterview")}: ${counts.INTERVJU_AVSLATT} • ` +
       `${t("rejected")}: ${counts.AVSLATT} • ` +
+      `${t("offer")}: ${counts.TILBUD} • ` +
       `${t("total")}: ${total}`;
 
   const target = 100;
@@ -494,7 +500,7 @@ function renderList() {
     const item = document.createElement("div");
     item.className = "item";
 
-    if (a.deadline && a.status !== "AVSLATT" && a.status !== "TILBUD") {
+    if (a.deadline && a.status !== "AVSLATT" && a.status !== "INTERVJU_AVSLATT" && a.status !== "TILBUD") {
       if (a.deadline < toISODate(today)) item.classList.add("overdue");
     }
 
@@ -536,7 +542,7 @@ function renderList() {
     actions.className = "actions";
 
     const select = document.createElement("select");
-    ["PLANLAGT", "SOKT", "INTERVJU", "AVSLATT", "TILBUD"].forEach(st => {
+    ["PLANLAGT", "SOKT", "INTERVJU", "INTERVJU_AVSLATT", "AVSLATT", "TILBUD"].forEach(st => {
       const opt = document.createElement("option");
       opt.value = st;
       opt.textContent = statusLabel(st);

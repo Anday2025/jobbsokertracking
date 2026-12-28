@@ -287,6 +287,8 @@ STATS + PROGRESS
 =========================================
 */
 .statsBox{
+  max-width:100%;
+  min-width:0;
   display:flex;
   flex-direction:column;
   align-items:flex-end;
@@ -529,9 +531,20 @@ APPLICATION LIST
 
 .top{
   display:flex;
+  flex-wrap:wrap;
   align-items:flex-start;
   justify-content:space-between;
   gap:12px;
+}
+
+.top > div:first-child{
+  flex:1 1 220px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.actions select{
+  max-width:100%;
 }
 
 .title{
@@ -553,6 +566,8 @@ APPLICATION LIST
 
 .actions{
   display:flex;
+  flex-wrap:wrap;
+  max-width:100%;
   gap:8px;
   align-items:center;
 }
@@ -596,6 +611,12 @@ STATUS COLORS
   background:rgba(234,179,8,0.18);
   border-color:rgba(234,179,8,0.45);
   color:#fde68a;
+}
+
+.status-intervju-avslatt{
+  background:rgba(168,85,247,0.18);
+  border-color:rgba(168,85,247,0.45);
+  color:#d8b4fe;
 }
 
 .status-tilbud{

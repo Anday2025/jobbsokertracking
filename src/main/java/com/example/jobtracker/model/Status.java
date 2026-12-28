@@ -14,6 +14,9 @@ public enum Status {
     /** Kandidaten er invitert til intervju */
     INTERVJU,
 
+    /** Søknaden ble avslått etter gjennomført intervju */
+    INTERVJU_AVSLATT,
+
     /** Søknaden har fått avslag */
     AVSLATT,
 
