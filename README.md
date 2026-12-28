@@ -20,6 +20,7 @@ Applikasjonen gir brukere et oversiktlig dashboard for å registrere, oppdatere 
 
 ![App](./docs/app.png)
 
+![App](./docs/app1.png)
 
 ## Funksjonalitet
 
