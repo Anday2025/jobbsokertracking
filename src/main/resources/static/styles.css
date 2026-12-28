@@ -283,7 +283,7 @@ TEXT HELPERS
 
 /*
 =========================================
-STATS + PROGRESS
+STATS + SENT APPLICATIONS
 =========================================
 */
 .statsBox{
@@ -295,49 +295,31 @@ STATS + PROGRESS
   gap:10px;
 }
 
-.progressWrap{
-  width:min(340px, 60vw);
+.sentSummary{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:100%;
   background:rgba(0,0,0,0.18);
   border:1px solid rgba(255,255,255,0.12);
   border-radius:14px;
   padding:10px 12px;
+  font-size:13px;
+  font-weight:800;
   box-shadow:0 12px 22px rgba(0,0,0,0.18);
 }
 
-.progressTop{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:8px;
+.sentIcon{
+  width:18px;
+  height:18px;
+  flex-shrink:0;
+  color:var(--accent);
 }
 
-.progressLabel{
-  font-size:13px;
-  color:rgba(255,255,255,0.78);
-  font-weight:800;
-}
-
-.progressPct{
-  font-size:13px;
-  color:rgba(255,255,255,0.65);
-  font-weight:800;
-}
-
-.progressBar{
-  height:10px;
-  border-radius:999px;
-  background:rgba(255,255,255,0.10);
-  overflow:hidden;
-}
-
-.progressFill{
-  height:100%;
-  width:0%;
-  border-radius:999px;
-  background:linear-gradient(90deg,var(--accent),var(--primary),var(--primary2));
-  box-shadow:0 10px 18px rgba(20,184,166,0.18);
-  transition:width 0.35s ease;
+#t_footer p{
+  max-width:72ch;
+  line-height:1.6;
+  margin:0 0 10px;
 }
 
 /*
@@ -773,9 +755,6 @@ RESPONSIVE
     align-items:stretch;
   }
 
-  .progressWrap{
-    width:100%;
-  }
 }
 
 @media (max-width:420px){

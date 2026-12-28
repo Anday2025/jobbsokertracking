@@ -9,7 +9,7 @@
  * Ansvar:
  * - autentisering (login, register, logout)
  * - API-kall mot backend
- * - rendering av søknader, statistikk og progressbar
+ * - rendering av søknader, statistikk og antall sendte søknader
  * - språkstøtte (norsk / engelsk)
  * - dynamisk auth-modal
  * - håndtering av verify-status fra URL
@@ -98,7 +98,9 @@ const T = {
     roleLabel: "Stilling *",
     companyPlaceholder: "F.eks. DNB / Telenor",
     rolePlaceholder: "F.eks. Junior utvikler",
-    appGoal: "søknader sendt (mål: 100)",
+    applicationsSent: "søknader sendt",
+    footerDescription: "Jobbsøkertracking er en moderne webapplikasjon under kontinuerlig utvikling, med fokus på funksjonalitet, brukervennlighet, sikkerhet og ytelse.",
+    footerCredit: "Utviklet av Anday.",
 
     verifySuccess: "Kontoen din er aktivert. Du kan logge inn nå.",
     verifyUsed: "Denne bekreftelseslenken er allerede brukt.",
@@ -157,7 +159,9 @@ const T = {
     roleLabel: "Role *",
     companyPlaceholder: "e.g. DNB / Telenor",
     rolePlaceholder: "e.g. Junior developer",
-    appGoal: "sent (goal: 100)",
+    applicationsSent: "applications sent",
+    footerDescription: "Jobbsøkertracking is a modern web application under continuous development, with a focus on functionality, usability, security, and performance.",
+    footerCredit: "Developed by Anday.",
 
     verifySuccess: "Your account has been activated. You can sign in now.",
     verifyUsed: "This verification link has already been used.",
@@ -189,9 +193,7 @@ const stats = $("#stats");
 const listEl = $("#list");
 const filterBtns = Array.from(document.querySelectorAll(".filter"));
 
-const progressLabel = $("#progressLabel");
-const progressPct = $("#progressPct");
-const progressFill = $("#progressFill");
+const sentCount = $("#sentCount");
 
 function setMsg(el, text, ok = false) {
   if (!el) return;
@@ -383,6 +385,9 @@ function setAuthView(view, message = "", ok = false) {
 }
 
 function applyI18n() {
+  $("#t_footerDescription") && ($("#t_footerDescription").textContent = t("footerDescription"));
+  $("#t_footerCredit") && ($("#t_footerCredit").textContent = t("footerCredit"));
+
   const subEl = $("#t_subtitle");
   if (subEl) subEl.textContent = t("subtitle");
 
@@ -456,18 +461,8 @@ function renderStats() {
       `${t("offer")}: ${counts.TILBUD} • ` +
       `${t("total")}: ${total}`;
 
-  const target = 100;
-  const pct = Math.min(100, Math.round((total / target) * 100));
-
-  if (progressLabel) {
-    progressLabel.textContent = `${total} ${t("appGoal")}`;
-  }
-
-  if (progressPct) progressPct.textContent = `${pct}%`;
-  if (progressFill) progressFill.style.width = `${pct}%`;
-
-  const bar = document.querySelector(".progressBar");
-  if (bar) bar.setAttribute("aria-valuenow", String(pct));
+  const sent = counts.SOKT + counts.INTERVJU + counts.INTERVJU_AVSLATT + counts.AVSLATT + counts.TILBUD;
+  if (sentCount) sentCount.textContent = `${sent} ${t("applicationsSent")}`;
 }
 
 function renderList() {

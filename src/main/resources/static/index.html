@@ -108,27 +108,24 @@ Teknologi:
 
     <!-- =========================================
          RIGHT PANEL
-         Søknadsliste, statistikk, progress og filtre
+         Søknadsliste, statistikk, sendte søknader og filtre
     ========================================= -->
     <section class="card" id="rightCard">
         <div class="row">
             <h2 id="t_appsTitle">Søknader</h2>
 
             <!-- =========================================
-                 STATS + PROGRESS
+                 STATS + SENT APPLICATIONS
             ========================================= -->
             <div class="statsBox">
                 <div class="pill" id="stats">—</div>
 
-                <div class="progressWrap" aria-label="Jobbsøker fremdrift">
-                    <div class="progressTop">
-                        <span class="progressLabel" id="progressLabel">—</span>
-                        <span class="progressPct" id="progressPct">—</span>
-                    </div>
-
-                    <div class="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                        <div class="progressFill" id="progressFill"></div>
-                    </div>
+                <div class="sentSummary" role="status" aria-live="polite" aria-atomic="true">
+                    <svg class="sentIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m22 2-7 20-4-9-9-4Z" />
+                        <path d="M22 2 11 13" />
+                    </svg>
+                    <span id="sentCount">0 søknader sendt</span>
                 </div>
             </div>
         </div>
@@ -160,7 +157,8 @@ Teknologi:
      FOOTER
 ========================================= -->
 <footer class="container muted small" id="t_footer">
-    Jobbsøkertracking er en moderne webapplikasjon i aktiv utvikling, hvor<br> funksjonalitet, brukeropplevelse og ytelse kontinuerlig forbedres.! <br> Anday.
+    <p id="t_footerDescription">Jobbsøkertracking er en moderne webapplikasjon under kontinuerlig utvikling, med fokus på funksjonalitet, brukervennlighet, sikkerhet og ytelse.</p>
+    <p id="t_footerCredit">Utviklet av Anday.</p>
 </footer>
 
 <!-- =========================================

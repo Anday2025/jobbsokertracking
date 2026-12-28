@@ -9,7 +9,7 @@ CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
 node --test src/test/frontend/status.test.cjs
 ```
 
-Alternatively, install Playwright Chromium and omit `CHROME_PATH`. The tests cover filter and dropdown order, separate counts, status changes, persistence after reload, both languages, closed-application deadline styling and viewport overflow at 375, 768 and 1440 pixels. Set `SCREENSHOT_DIR` to an existing directory to save screenshots.
+Alternatively, install Playwright Chromium and omit `CHROME_PATH`. The tests cover filter and dropdown order, separate status counts, the sent total (excluding planned applications), creation, status changes in both directions, deletion, empty lists, persistence after reload, both languages and footer translations, removal of the progress indicator, closed-application deadline styling and viewport overflow at 375, 768 and 1440 pixels. API responses and persistence are simulated in the browser tests; backend tests exercise actual API and database behavior. Set `SCREENSHOT_DIR` to an existing directory to save screenshots.
 
 Backend tests use an isolated H2 database by default:
 
