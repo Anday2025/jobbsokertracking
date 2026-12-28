@@ -60,7 +60,7 @@ for (const theme of ['dark', 'light']) {
         assert.equal(await themeOf(page), theme === 'dark' ? 'light' : 'dark');
         await page.locator('#themeBtn').click();
         assert.equal(await themeOf(page), theme);
-        await page.locator('#langBtn').click();
+        await page.locator('#langEn').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'en');
         assert.equal(await page.locator('#themeBtn').getAttribute('aria-label'), theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
         assert.equal(await page.locator('#copyrightYear').textContent(), String(new Date().getFullYear()));
@@ -149,7 +149,7 @@ test('copyright follows the current year automatically', async () => {
     await page.clock.setFixedTime(new Date('2031-06-15T12:00:00Z'));
     await page.goto('http://jobtracker.test/'); await ready(page);
     assert.equal(await page.locator('#t_footerCredit').textContent(), '© 2031 Anday S. Berhe');
-    await page.locator('#langBtn').click();
+    await page.locator('#langEn').click();
     assert.equal(await page.locator('#t_footerCredit').textContent(), '© 2031 Anday S. Berhe');
   } finally { await browser.close(); }
 });

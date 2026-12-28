@@ -108,6 +108,7 @@ const T = {
     switchToLight: "Bytt til lys modus",
     switchToDark: "Bytt til mørk modus",
     closeDialog: "Lukk dialog",
+    language: "Språk",
 
     verifySuccess: "Kontoen din er aktivert. Du kan logge inn nå.",
     verifyUsed: "Denne bekreftelseslenken er allerede brukt.",
@@ -171,6 +172,7 @@ const T = {
     switchToLight: "Switch to light mode",
     switchToDark: "Switch to dark mode",
     closeDialog: "Close dialog",
+    language: "Language",
 
     verifySuccess: "Your account has been activated. You can sign in now.",
     verifyUsed: "This verification link has already been used.",
@@ -189,7 +191,8 @@ const $ = (sel) => document.querySelector(sel);
 const loginBtn = $("#loginBtn");
 const logoutBtn = $("#logoutBtn");
 const whoami = $("#whoami");
-const langBtn = $("#langBtn");
+const languageSelector = $("#languageSelector");
+const languageOptions = Array.from(document.querySelectorAll(".languageOption"));
 const themeBtn = $("#themeBtn");
 
 function updateThemeButton() {
@@ -424,7 +427,8 @@ function applyI18n() {
 
   if (loginBtn) loginBtn.textContent = t("login");
   if (logoutBtn) logoutBtn.textContent = t("logout");
-  if (langBtn) langBtn.textContent = state.lang === "no" ? "NO/EN" : "EN/NO";
+  if (languageSelector) languageSelector.setAttribute("aria-label", t("language"));
+  languageOptions.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang)));
 
   $("#t_newAppTitle") && ($("#t_newAppTitle").textContent = t("newApp"));
   $("#t_appsTitle") && ($("#t_appsTitle").textContent = t("apps"));
@@ -872,13 +876,15 @@ filterBtns.forEach(btn => {
   });
 });
 
-langBtn?.addEventListener("click", () => {
-  state.lang = state.lang === "no" ? "en" : "no";
+languageOptions.forEach(button => button.addEventListener("click", () => {
+  const language = button.dataset.lang;
+  if (language === state.lang || !["no", "en"].includes(language)) return;
+  state.lang = language;
   try { localStorage.setItem(STORAGE_LANG, state.lang); } catch { /* Keep current language. */ }
   applyI18n();
   renderList();
   if (authModal && !authModal.classList.contains("hidden")) renderAuthView();
-});
+}));
 
 /**
 INIT

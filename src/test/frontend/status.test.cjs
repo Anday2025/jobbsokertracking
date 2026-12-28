@@ -80,7 +80,7 @@ for (const width of [375, 768, 1440]) {
       assert.equal(await page.locator('.item.overdue').count(), 0);
       assert.match(await page.locator('.status-intervju-avslatt').textContent(), /Intervju-Avslått/);
       assert.match(await page.locator('#stats').textContent(), /Intervju-Avslått: 1.*Avslått: 1.*Total: 6/);
-      await page.locator('#langBtn').click();
+      await page.locator('#langEn').click();
       assert.equal(await page.locator('#sentCount').textContent(), '5 applications sent');
       assert.equal(await page.locator('#t_footerDescription').textContent(), footerEn);
       assert.equal(await page.locator('#t_footerCredit').textContent(), `© ${new Date().getFullYear()} Anday S. Berhe`);
@@ -88,7 +88,7 @@ for (const width of [375, 768, 1440]) {
       assert.match(await page.locator('.status-intervju-avslatt').textContent(), /Rejected after interview/);
       assert.match(await page.locator('#stats').textContent(), /Rejected after interview: 1/);
       for (const language of ['en', 'no']) {
-        if (language === 'no') await page.locator('#langBtn').click();
+        if (language === 'no') await page.locator('#langNo').click();
         assert.equal(await page.locator('#sentCount').textContent(), language === 'no' ? '5 søknader sendt' : '5 applications sent');
         assert.equal(await page.locator('#t_footerDescription').textContent(), language === 'no' ? footerNo : footerEn);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'page must fit viewport');
@@ -135,7 +135,7 @@ for (const width of [375, 768, 1440]) {
         await page.waitForFunction(count => document.querySelectorAll('.item').length === count, remaining - 1);
       }
       assert.equal(await page.locator('#sentCount').textContent(), '0 søknader sendt');
-      await page.locator('#langBtn').click();
+      await page.locator('#langEn').click();
       assert.equal(await page.locator('#sentCount').textContent(), '0 applications sent');
       assert.equal(await page.locator('#t_footerCredit').textContent(), `© ${new Date().getFullYear()} Anday S. Berhe`);
     } finally {
