@@ -89,6 +89,11 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 }
 .container { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

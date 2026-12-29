@@ -1,7 +1,7 @@
 // Run with Playwright available: node --test src/test/frontend/status.test.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { createTestPage, closeTestPage } = require('./browser-fixture.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -13,12 +13,9 @@ const staticDir = path.resolve(__dirname, '../../main/resources/static');
 for (const theme of ["dark", "light"]) {
 for (const width of [375, 768, 1440]) {
   test(`status filters, updates, translations and layout in ${theme} at ${width}px`, async () => {
-    const browser = await chromium.launch({
-      ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-    });
-    try {
-      const page = await browser.newPage({ viewport: { width, height: 1000 },
+    const { context, page } = await createTestPage({ viewport: { width, height: 1000 },
         storageState: { cookies: [], origins: [{ origin: "http://jobtracker.test", localStorage: [{ name: "theme", value: theme }] }] } });
+    try {
       let apps = statuses.map((status, id) => ({ id, status, company: ['DNB', 'Telenor', 'Sopra Steria', 'NAV', 'Bekk', 'Capgemini'][id],
         role: ['Junior systemutvikler', 'IT-konsulent', 'Systemutvikler med ansvar for digitale tjenester og moderne skyplattformer', 'Frontend-utvikler', 'Fullstack-utvikler', 'Backend-utvikler'][id], deadline: '2020-01-01' }));
       let updateCount = 0;
@@ -139,7 +136,7 @@ for (const width of [375, 768, 1440]) {
       assert.equal(await page.locator('#sentCount').textContent(), '0 applications sent');
       assert.equal(await page.locator('#t_footerCredit').textContent(), `© ${new Date().getFullYear()} Anday S. Berhe`);
     } finally {
-      await browser.close();
+      await closeTestPage(context);
     }
   });
 }

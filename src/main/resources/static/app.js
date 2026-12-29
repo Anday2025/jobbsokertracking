@@ -242,7 +242,7 @@ function openModal() {
   if (!authModal) return;
   modalReturnFocus = document.activeElement;
   authModal.classList.remove("hidden");
-  setTimeout(() => authForm?.querySelector("input")?.focus(), 40);
+  authForm?.querySelector("input")?.focus();
 }
 
 function closeModal() {
@@ -408,6 +408,8 @@ function renderAuthView(message = "", ok = false) {
       ${msgBlock}
     `;
   }
+  // Rendered fields are ready now; never schedule focus that can steal input later.
+  if (authModal && !authModal.classList.contains("hidden")) authForm.querySelector("input")?.focus();
 }
 
 function setAuthView(view, message = "", ok = false) {

@@ -1,13 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { createTestPage, closeTestPage } = require('./browser-fixture.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const staticDir = path.resolve(__dirname, '../../main/resources/static');
 
 async function fixture(width, savedTheme) {
-  const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
-  const page = await browser.newPage({ viewport: { width, height: 1000 },
+  const { context, page } = await createTestPage({ viewport: { width, height: 1000 },
     storageState: { cookies: [], origins: [{ origin: 'http://jobtracker.test', localStorage: savedTheme ? [{ name: 'theme', value: savedTheme }] : [] }] } });
   let signedIn = false;
   const requests = [];
@@ -28,10 +27,11 @@ async function fixture(width, savedTheme) {
     const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     return route.fulfill({ body: await fs.readFile(path.join(staticDir, name)), contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : 'text/html' });
   });
-  return { browser, page, requests, errors };
+  return { context, page, requests, errors };
 }
 
 async function ready(page) {
+  await page.locator('#t_emptyLogin').waitFor({ state: 'detached' });
   await page.waitForFunction(() => document.querySelector('#sentCount')?.textContent.startsWith('0 '));
 }
 async function themeOf(page) { return page.locator('html').getAttribute('data-theme'); }
@@ -44,7 +44,7 @@ async function credentials(page) {
 for (const theme of ['dark', 'light']) {
   for (const width of [375, 768, 1440]) {
     test(`theme persistence, auth dialogs, keyboard and contrast in ${theme} at ${width}px`, async () => {
-      const { browser, page, requests, errors } = await fixture(width, theme === 'light' ? 'light' : undefined);
+      const { context, page, requests, errors } = await fixture(width, theme === 'light' ? 'light' : undefined);
       try {
         await page.goto('http://jobtracker.test/'); await ready(page);
         assert.equal(await themeOf(page), theme);
@@ -78,7 +78,12 @@ for (const theme of ['dark', 'light']) {
         await page.locator('#loginBtn').click();
         // Register, recover, resend and login use the existing endpoints and payloads.
         await page.locator('#toggleAuthMode').click();
-        await credentials(page); await authSubmit(page);
+        await credentials(page);
+        assert.equal(await page.locator('#authPassword').inputValue(), 'TestPassword123');
+        assert.equal(await page.locator('#authForm').evaluate(el => el.checkValidity()), true);
+        const registered = page.waitForResponse(response => response.url().endsWith('/api/auth/register') && response.request().method() === 'POST');
+        await authSubmit(page);
+        assert.equal((await registered).status(), 200);
         await page.waitForFunction(() => document.querySelector('#authMsg')?.classList.contains('ok'));
         assert.ok(requests.some(r => r.path === '/api/auth/register' && r.body.email === 'test@example.test' && r.method === 'POST'));
         await page.locator('[data-action="forgot"]').click();
@@ -114,15 +119,15 @@ for (const theme of ['dark', 'light']) {
         await page.keyboard.press('Escape');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         assert.deepEqual(errors, []);
-      } finally { await browser.close(); }
+      } finally { await closeTestPage(context); }
     });
   }
 }
 
 test('saved theme is applied before stylesheet loads and falls back safely', async () => {
-  const { browser, page } = await fixture(768, 'light');
+  const { context, page } = await fixture(768, 'light');
+  let releaseCSS;
   try {
-    let releaseCSS;
     const heldCSS = new Promise(resolve => { releaseCSS = resolve; });
     await page.route('**/styles.css', async route => {
       await heldCSS;
@@ -139,17 +144,37 @@ test('saved theme is applied before stylesheet loads and falls back safely', asy
     await page.reload(); await ready(page);
     await page.locator('#themeBtn').click();
     assert.equal(await themeOf(page), 'light');
-  } finally { await browser.close(); }
+  } finally {
+    releaseCSS?.();
+    await closeTestPage(context);
+  }
 });
 
 
 test('copyright follows the current year automatically', async () => {
-  const { browser, page } = await fixture(768);
+  const { context, page } = await fixture(768);
   try {
     await page.clock.setFixedTime(new Date('2031-06-15T12:00:00Z'));
     await page.goto('http://jobtracker.test/'); await ready(page);
     assert.equal(await page.locator('#t_footerCredit').textContent(), '© 2031 Anday S. Berhe');
     await page.locator('#langEn').click();
     assert.equal(await page.locator('#t_footerCredit').textContent(), '© 2031 Anday S. Berhe');
-  } finally { await browser.close(); }
+  } finally { await closeTestPage(context); }
+});
+
+test('dialog autofocus never steals focus after a view change', async () => {
+  const { context, page } = await fixture(375);
+  try {
+    await page.goto('http://jobtracker.test/'); await ready(page);
+    await page.clock.install({ time: new Date('2030-01-01T12:00:00Z') });
+    await page.clock.pauseAt(new Date('2030-01-01T12:00:01Z'));
+    // Keep the interactions in one event-loop turn to reproduce a delayed UI callback.
+    await page.evaluate(() => {
+      document.querySelector('#loginBtn').click();
+      document.querySelector('#toggleAuthMode').click();
+      document.querySelector('#authPassword').focus();
+    });
+    await page.clock.runFor(100);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'authPassword');
+  } finally { await closeTestPage(context); }
 });
